@@ -1,5 +1,6 @@
 import { IInteractivityDeclaration, IInteractivityEvent, IInteractivityValueType, IInteractivityVariable, InteractivityConfigurationValueType, InteractivityValueType } from "../../BasicBehaveEngine/types/InteractivityGraph";
 import { AuthoredNode, AuthoredValue, NodeSpecFlag } from "./AuthoredGraph";
+import { nrgNodeSpecs } from "./nrgNodes";
 
 // whether a node spec (or the spec matching a live node instance's `op`) declares the given trait
 // - see NodeSpecFlag for what belongs here vs. a plain op-name check near its call site.
@@ -4212,6 +4213,8 @@ const rawNodeSpecs: Array<Omit<AuthoredNode, "declaration">> = [
             }
         }
     },
+    // NRG interactivity extensions (input, interface, scene)
+    ...nrgNodeSpecs,
 ];
 
 export const interactivityNodeSpecs: AuthoredNode[] = rawNodeSpecs.map((node, index) => ({
