@@ -3,6 +3,7 @@ import {AuthoringComponent} from "./components/AuthoringComponent";
 import {EngineType} from "./components/engineViews/EngineType";
 import {RenderIf} from "./components/RenderIf";
 import {LoggingEngineComponent} from "./components/engineViews/LoggingEngineComponent";
+import {NrgltfEngineComponent} from "./components/engineViews/NrgltfEngineComponent";
 import {BabylonEngineComponent} from "./components/engineViews/BabylonEngineComponent";
 import { InteractivityGraphProvider } from './InteractivityGraphContext';
 import { SampleSidebar } from './components/SampleSidebar';
@@ -80,6 +81,9 @@ export const App = () => {
         case 'babylon':
           setEngineType(EngineType.BABYLON);
           break;
+        case 'nrgltf':
+          setEngineType(EngineType.NRGLTF);
+          break;
         default:
           // Load from localStorage if URL param is invalid
           const storedEngineType = localStorage.getItem(ENGINE_TYPE_STORAGE_KEY);
@@ -139,6 +143,9 @@ export const App = () => {
             break;
           case 'babylon':
             setEngineType(EngineType.BABYLON);
+            break;
+          case 'nrgltf':
+            setEngineType(EngineType.NRGLTF);
             break;
         }
       }
@@ -219,6 +226,9 @@ export const App = () => {
                 <RenderIf shouldShow={engineType === EngineType.BABYLON}>
                     <BabylonEngineComponent modelUrl={modelUrl} />
                 </RenderIf>
+                <RenderIf shouldShow={engineType === EngineType.NRGLTF}>
+                    <NrgltfEngineComponent modelUrl={modelUrl} />
+                </RenderIf>
             </div>
             <RenderIf shouldShow={viewMode === "both"}>
                 <div
@@ -261,6 +271,7 @@ interface EngineSelectorProps {
 const ENGINE_TABS: ReadonlyArray<{ engine: EngineType; label: string }> = [
     { engine: EngineType.BABYLON, label: "Babylon Engine" },
     { engine: EngineType.LOGGING, label: "Logging Engine" },
+    { engine: EngineType.NRGLTF, label: "nrglTF Runtime" },
 ];
 
 export const EngineSelector: React.FC<EngineSelectorProps> = ({ setEngineType, currentEngineType }) => (
