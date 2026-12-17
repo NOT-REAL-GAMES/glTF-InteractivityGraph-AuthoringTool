@@ -26,3 +26,7 @@ yarn-error.log*
 
 # perf benchmark output
 /tst/perf/results
+
+# desktop shell
+/desktop/node_modules
+/desktop/dist
