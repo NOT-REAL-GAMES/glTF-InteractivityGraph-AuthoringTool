@@ -33,7 +33,8 @@ import { reconcileNodeSockets } from '../authoring/socketReconciler';
 import { countReferencesByIndex, findNodesWithReferences, remapReferencesAfterDelete, type ReferenceKind } from '../authoring/referenceRemap';
 import { joinSearchTerms } from '../authoring/searchText';
 import { useFullscreen } from '../hooks/useFullscreen';
-import { IconAddNode, IconAutoLayout, IconCustomEvents, IconFullscreen, IconJsonView, IconLegend, IconNodeTypes, IconReload, IconSearch, IconVariables } from './toolbarIcons';
+import { NrgDataEditor } from '../nrg/NrgDataEditor';
+import { IconAddNode, IconAutoLayout, IconCustomEvents, IconFullscreen, IconGameData, IconJsonView, IconLegend, IconNodeTypes, IconReload, IconSearch, IconVariables } from './toolbarIcons';
 import { getShortcutLabels } from '../utils/platform';
 import { layoutAuthoredNodes, needsAutoLayout } from '../authoring/layout/runLayout';
 import '../css/flowNodes.css';
@@ -78,6 +79,7 @@ enum AuthoringComponentModelType {
     NODE_LIST,
     CUSTOM_EVENTS,
     VARIABLES,
+    GAME_DATA,
     NONE
 }
 
@@ -320,7 +322,7 @@ export const AuthoringComponent = ({ visible = true }: { visible?: boolean }) =>
     // ids of the edges connecting that upstream hierarchy, highlighted alongside the nodes
     const [ancestorEdgeIds, setAncestorEdgeIds] = useState<Set<string>>(new Set());
 
-    const {graph, getAuthorGraph, addDeclaration, addNode, removeNode, liveDiagnostics, graphDirty, markGraphDirty, requestPlay, setLoadingState, getLoadingState, runLiveValidation} = useContext(InteractivityGraphContext);
+    const {graph, gltfObjectModel, getAuthorGraph, addDeclaration, addNode, removeNode, liveDiagnostics, graphDirty, markGraphDirty, requestPlay, setLoadingState, getLoadingState, runLiveValidation} = useContext(InteractivityGraphContext);
     // the graph object identity we last rebuilt the canvas from; a load replaces graph identity
     // (setGraph), which is the signal to rebuild — interactive edits mutate the same object in
     // place and leave identity untouched, so they never retrigger a rebuild
@@ -1505,6 +1507,14 @@ export const AuthoringComponent = ({ visible = true }: { visible?: boolean }) =>
                     isActive={authoringComponentModal === AuthoringComponentModelType.CUSTOM_EVENTS}
                     onClick={() => togglePanel(AuthoringComponentModelType.CUSTOM_EVENTS)}
                 />
+                <MenuBarButton
+                    id={"game-data-btn"}
+                    icon={<IconGameData/>}
+                    label={"Game Data"}
+                    title={"Game Data: input actions, dialogue strings, speakers and linked assets (NRG extensions)"}
+                    isActive={authoringComponentModal === AuthoringComponentModelType.GAME_DATA}
+                    onClick={() => togglePanel(AuthoringComponentModelType.GAME_DATA)}
+                />
                 <MenuBarDivider/>
                 <MenuBarButton
                     id={"show-json-btn"}
@@ -1660,6 +1670,16 @@ export const AuthoringComponent = ({ visible = true }: { visible?: boolean }) =>
                             closeModal={() => setAuthoringComponentModal(AuthoringComponentModelType.NONE)}
                             onDeleteReference={deleteGraphReference}
                         />
+                    </RenderIf>
+                    <RenderIf shouldShow={authoringComponentModal === AuthoringComponentModelType.GAME_DATA}>
+                        <GraphOverlayPanel
+                            id={"game-data-panel"}
+                            title={"Game Data"}
+                            maxWidth={"none"}
+                            onClose={() => setAuthoringComponentModal(AuthoringComponentModelType.NONE)}
+                        >
+                            <NrgDataEditor nodeCount={gltfObjectModel?.nodes.length}/>
+                        </GraphOverlayPanel>
                     </RenderIf>
                     <RenderIf shouldShow={authoringComponentModal === AuthoringComponentModelType.VARIABLES}>
                         <VariablesComponent

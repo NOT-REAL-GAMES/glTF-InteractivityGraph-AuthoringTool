@@ -23,6 +23,14 @@ export const IconCustomEvents = () => (
     </svg>
 );
 
+// speech bubble: the game data (dialogue strings, input actions, ...) the NRG extensions add
+export const IconGameData = () => (
+    <svg {...iconProps}>
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        <line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="13" y2="12"/>
+    </svg>
+);
+
 export const IconJsonView = () => (
     <svg {...iconProps}>
         <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>

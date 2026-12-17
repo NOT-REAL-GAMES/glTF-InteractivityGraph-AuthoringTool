@@ -3,6 +3,7 @@ import { packageAsGlb, packageAsGltfFiles, ResourceResolver } from "../../object
 import { createZip } from "../../utils/zip";
 import { omitEmptyGraphArrays } from "../../authoring/executableGraph";
 import { ModelFileEntry, resolveModelResource } from "./modelFiles";
+import { NrgExtensionData } from "../../nrg/nrgExtensionData";
 
 /** The model the viewport is currently showing: local files (a .gltf with its resources) or a URL. */
 export type ModelSource =
@@ -93,16 +94,16 @@ export function pruneUnusedTypes(graph: IInteractivityGraph): IInteractivityGrap
  * Downloads the model with the graph embedded, as a self-contained .glb or as a .zip holding the
  * .gltf and every file it references (.bin, textures). The format is independent of the source's.
  */
-export async function downloadInteractiveModel(source: ModelSource, graph: IInteractivityGraph, format: ModelExportFormat): Promise<void> {
+export async function downloadInteractiveModel(source: ModelSource, graph: IInteractivityGraph, format: ModelExportFormat, nrgData?: NrgExtensionData): Promise<void> {
     const input = await readSource(source);
     const resolve = resourceResolverFor(source);
     const baseName = baseNameFor(source);
     const exportedGraph = omitEmptyGraphArrays(pruneUnusedTypes(graph));
     if (format === "glb") {
-        const glb = await packageAsGlb(input, exportedGraph, resolve);
+        const glb = await packageAsGlb(input, exportedGraph, resolve, nrgData);
         saveBlob(new Blob([glb], { type: "model/gltf-binary" }), `${baseName}.glb`);
     } else {
-        const files = await packageAsGltfFiles(input, exportedGraph, resolve, baseName);
+        const files = await packageAsGltfFiles(input, exportedGraph, resolve, baseName, nrgData);
         saveBlob(new Blob([createZip(files)], { type: "application/zip" }), `${baseName}.zip`);
     }
 }
