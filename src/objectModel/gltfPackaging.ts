@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { isGlb, readGlbJsonFromArrayBuffer, setInteractivityGraph, writeGlb } from "./glTFBinary";
+import { NrgExtensionData, writeNrgExtensionData } from "../nrg/nrgExtensionData";
 
 /** Loads a resource referenced by a (non-data) uri of the source model. */
 export type ResourceResolver = (uri: string) => Promise<Uint8Array>;
@@ -50,9 +51,10 @@ const readModel = (bytes: ArrayBuffer): { gltf: any; bin?: Uint8Array } => {
 /**
  * A single .glb holding the graph and every buffer and image of the source: external/data-uri
  * buffers are concatenated into the BIN chunk and uri images become bufferView images. Without a
- * graph the source's own KHR_interactivity extension is kept as is.
+ * graph the source's own KHR_interactivity extension is kept as is. `nrgData`, when given, replaces
+ * the root data of the NRG interactivity extensions; otherwise the source's own data is kept.
  */
-export async function packageAsGlb(source: ArrayBuffer, graph: any | undefined, resolve: ResourceResolver): Promise<ArrayBuffer> {
+export async function packageAsGlb(source: ArrayBuffer, graph: any | undefined, resolve: ResourceResolver, nrgData?: NrgExtensionData): Promise<ArrayBuffer> {
     const { gltf, bin } = readModel(source);
     const parts: { offset: number; data: Uint8Array }[] = [];
     let length = 0;
@@ -101,6 +103,9 @@ export async function packageAsGlb(source: ArrayBuffer, graph: any | undefined, 
     if (graph !== undefined) {
         setInteractivityGraph(gltf, graph);
     }
+    if (nrgData !== undefined) {
+        writeNrgExtensionData(gltf, nrgData);
+    }
     return writeGlb(gltf, packed);
 }
 
@@ -119,7 +124,7 @@ const safeRelativePath = (uri: string): string => {
  * `<baseName>.bin`, external buffers/images are copied under their relative paths. Images stored
  * in bufferViews stay in the .bin, which is valid glTF.
  */
-export async function packageAsGltfFiles(source: ArrayBuffer, graph: any, resolve: ResourceResolver, baseName: string): Promise<PackagedFile[]> {
+export async function packageAsGltfFiles(source: ArrayBuffer, graph: any, resolve: ResourceResolver, baseName: string, nrgData?: NrgExtensionData): Promise<PackagedFile[]> {
     const { gltf, bin } = readModel(source);
     const files: PackagedFile[] = [];
     const paths = new Set<string>();
@@ -150,6 +155,9 @@ export async function packageAsGltfFiles(source: ArrayBuffer, graph: any, resolv
     }
 
     setInteractivityGraph(gltf, graph);
+    if (nrgData !== undefined) {
+        writeNrgExtensionData(gltf, nrgData);
+    }
     files.unshift({ path: `${baseName}.gltf`, data: new TextEncoder().encode(JSON.stringify(gltf, null, 2)) });
     return files;
 }

@@ -36,6 +36,7 @@ import { useDevicePixelRatio } from "../../hooks/useDevicePixelRatio";
 import { useFullscreen } from "../../hooks/useFullscreen";
 import { IconDownload, IconPlay, IconSendEvent, IconUpload } from "../toolbarIcons";
 import { ViewportControls } from "./ViewportControls";
+import { emptyNrgExtensionData, nrgExtensionDataStore } from "../../nrg/nrgExtensionData";
 
 interface BabylonFileCameraView {
     position: Vector3;
@@ -373,6 +374,11 @@ export const BabylonEngineComponent: React.FC<BabylonEngineComponentProps> = ({ 
                 loadGraphFromJson,
                 loadBehaveGraph: loadBehaveGraphReportingErrors,
             });
+            // a newly opened model brings its own NRG extension data along with its graph; a
+            // Play/Reload of the same model must not overwrite what was edited since
+            if (shouldOverride) {
+                nrgExtensionDataStore.set(scene?.metadata?.nrgExtensionData ?? emptyNrgExtensionData());
+            }
         } catch (error) {
             console.warn("KHR_interactivity graph execution stopped", error);
         }
@@ -400,7 +406,7 @@ export const BabylonEngineComponent: React.FC<BabylonEngineComponentProps> = ({ 
             return;
         }
         try {
-            await downloadInteractiveModel(source, getExecutableGraph(), format);
+            await downloadInteractiveModel(source, getExecutableGraph(), format, nrgExtensionDataStore.get());
         } catch (error) {
             console.error("Failed to export model:", error);
             window.alert(`Export failed: ${error instanceof Error ? error.message : error}`);
@@ -500,6 +506,7 @@ export const BabylonEngineComponent: React.FC<BabylonEngineComponentProps> = ({ 
                 loadGraphFromJson,
                 loadBehaveGraph: loadBehaveGraphReportingErrors,
             });
+            nrgExtensionDataStore.set(sceneRef.current?.metadata?.nrgExtensionData ?? emptyNrgExtensionData());
             // this path runs the graph just like play() does, so the toolbar (Send Custom Event)
             // has to see it as running too
             setGraphRunning(true);

@@ -7,6 +7,7 @@ import { loadBabylonAssetAnimationChannel } from './babylonAssetAnimations';
 import { BabylonAssetModel, attachBabylonAssetModel } from '../components/engineViews/babylonAssetModel';
 import { buildGltfObjectModel } from '../authoring/gltfObjectModel';
 import { getDefaultInteractivityGraph } from '../BasicBehaveEngine/validateInteractivity';
+import { readNrgExtensionData } from '../nrg/nrgExtensionData';
 
 export const KHR_INTERACTIVITY_EXTENSION_NAME = 'KHR_interactivity';
 export const KHR_NODE_VISIBILITY_EXTENSION_NAME = 'KHR_node_visibility';
@@ -56,6 +57,9 @@ export class KHR_interactivity implements IGLTFLoaderExtension {
         // record the glb's declared extensions so the UI can warn about unsupported ones
         this._loader.babylonScene.metadata.gltfExtensionsUsed = gltf?.extensionsUsed ?? [];
         this._loader.babylonScene.metadata.gltfExtensionsRequired = gltf?.extensionsRequired ?? [];
+        // root data of the NRG interactivity extensions (input actions, strings, linked assets),
+        // adopted by the data editor when this model replaces the authored graph
+        this._loader.babylonScene.metadata.nrgExtensionData = readNrgExtensionData(gltf);
         // asset version feeds the KHR_interactivity Asset Capabilities pointers (spec 4.2.1)
         this._loader.babylonScene.metadata.gltfAsset = gltf?.asset ?? {};
         this._loader.babylonScene.metadata.gltfCameraDefinitions = gltf?.cameras ?? [];
