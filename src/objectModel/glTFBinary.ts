@@ -48,6 +48,15 @@ export function setInteractivityGraph(gltf: any, graph: any): void {
     if (!gltf.extensionsUsed.includes("KHR_interactivity")) {
         gltf.extensionsUsed.push("KHR_interactivity");
     }
+    // An NRG interactivity extension is in use as soon as one of its operations is declared. A
+    // runtime reports `/extensions/KHR_interactivity/asset/extensions/<name>/enabled` only for
+    // names listed here, and graphs rely on that pointer to choose a fallback branch.
+    for (const declaration of graph?.declarations ?? []) {
+        const extension = declaration?.extension;
+        if (typeof extension === "string" && extension.startsWith("NRG_") && !gltf.extensionsUsed.includes(extension)) {
+            gltf.extensionsUsed.push(extension);
+        }
+    }
 }
 
 export function readGlbJsonFromArrayBuffer(buffer: ArrayBuffer): any {

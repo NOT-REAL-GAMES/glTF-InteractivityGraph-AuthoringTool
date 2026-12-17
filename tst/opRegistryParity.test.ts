@@ -13,6 +13,10 @@ import { interactivityNodeSpecs } from "../src/authoring/spec/nodes";
 const HOST_PROVIDED = new Set([
     "rigid_body/applyImpulse", "rigid_body/applyPointImpulse", "rigid_body/rayCast",
     "event/rigid_body_triggerEntered", "event/rigid_body_triggerExited",
+    // NRG interactivity extensions: authorable and exportable, not yet run by any engine here.
+    "event/onInputPressed", "event/onInputReleased", "input/get",
+    "ui/showLine", "ui/showChoices", "ui/showPrompt",
+    "scene/load", "scene/switch",
 ]);
 
 const engineOps = new Set(behaveEngineNodeRegistry.map(([op]) => op));
